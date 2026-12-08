@@ -1,0 +1,34 @@
+{
+  "goal": "Reconcile the 40 supplier invoices in ./invoices against bank-export.csv and list every mismatch in mismatches.csv (success: every invoice is matched or listed with a reason).",
+  "constraints": [
+    {"text": "Do not edit or move anything in ./invoices", "source": "user", "quote": "leave the originals alone"},
+    {"text": "Amounts match only to the cent; no rounding", "source": "user", "quote": "to the cent"},
+    {"text": "Treat invoices dated before 2026-01-01 as out of scope", "source": "agent"}
+  ],
+  "approvals": [
+    {"text": "Write mismatches.csv in the project folder", "by": "user", "at": "2026-12-07 14:10 CT", "scope": "this file only"}
+  ],
+  "done": [
+    "Parsed 31 of 40 invoices into invoices.json (script parse.py, 0 errors)",
+    "Matched 27 of 31 to bank rows; 4 unmatched are in mismatches.csv"
+  ],
+  "decisions": [
+    {"decision": "Match on invoice number first, then amount plus date within 3 days", "why": "bank memo field is blank for about a third of rows"}
+  ],
+  "next_steps": [
+    "Run: python3 parse.py invoices/inv-032.pdf ... inv-040.pdf (scanned files; may need OCR)",
+    "Append the new rows to invoices.json and re-run match.py",
+    "Report totals: matched, unmatched, out of scope"
+  ],
+  "open_questions": ["Are credit notes (negative amounts) in scope? Asked the user; no answer yet."],
+  "blockers": ["inv-035.pdf is password protected; need the password from the user (do not guess)"],
+  "facts_to_reverify": [
+    {"claim": "bank-export.csv covers Oct 1 to Dec 7", "how_to_check": "look at the first and last date in the file"}
+  ],
+  "artifacts": [
+    {"path": "invoices", "role": "source invoices (read-only)"},
+    {"path": "bank-export.csv", "role": "bank rows"},
+    {"path": "invoices.json", "role": "parsed output so far"},
+    {"path": "mismatches.csv", "role": "findings so far"}
+  ]
+}
